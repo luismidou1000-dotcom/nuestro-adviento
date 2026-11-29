@@ -658,6 +658,12 @@ async function cargar(){
     if (j.subtitulo) $("#subtitulo").textContent = j.subtitulo;
     document.body.classList.remove("cargando");
     pintar();
+    const m = hash.match(/^dia-(\d{1,2})$/);
+    if (m){
+      const d = j.dias.find(x => x.dia === Number(m[1]));
+      const btn = document.querySelector(`[data-dia="${m[1]}"]`);
+      if (d && btn){ btn.scrollIntoView({block:"center"}); setTimeout(() => tocar(d, btn), 400); }
+    }
     if (j.prueba) panelPrueba();
     else if (CLAVE === "?") aviso("<strong>Al modo prueba le falta la clave.</strong> Usa el link terminado en #prueba-tuclave (la clave está en la pestaña Config del Sheet).");
     else if (CLAVE) aviso("<strong>Esa clave de prueba no es correcta.</strong> Revisa la pestaña Config del Sheet. Mientras tanto ves el calendario normal.");
