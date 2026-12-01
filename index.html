@@ -549,7 +549,7 @@ function htmlMedio(tipo, d){
   if (f.k === "youtube")
     return `<div class="medio v169"><iframe title="Video de YouTube" src="https://www.youtube-nocookie.com/embed/${f.id}?rel=0&playsinline=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>`;
   if (f.k === "drive"){
-    if (tipo === "foto")
+    if (tipo !== "audio" && tipo !== "cancion" && tipo !== "video")
       return `<div class="medio"><img alt="${esc(d.titulo || 'Foto')}" src="https://lh3.googleusercontent.com/d/${f.id}=w1600" data-alt1="https://drive.google.com/thumbnail?id=${f.id}&sz=w1600" data-ext="${esc(f.url)}" onerror="fotoFallo(this)"></div>`;
     if (tipo === "audio" || tipo === "cancion")
       return `<div class="medio audio"><iframe title="Audio" src="https://drive.google.com/file/d/${f.id}/preview" allow="autoplay"></iframe></div>${abrir}`;
