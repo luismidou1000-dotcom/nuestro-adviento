@@ -591,6 +591,10 @@ function htmlCuerpo(d){
 const hash = decodeURIComponent(location.hash.slice(1));
 const CLAVE = hash.startsWith("prueba-") ? hash.slice(7) : (hash === "prueba" ? "?" : "");
 const LS = CLAVE ? "adviento-prueba-v1" : "adviento-abiertos-v1";
+if (hash === "reiniciar"){
+  try { localStorage.removeItem("adviento-abiertos-v1"); localStorage.removeItem("adviento-prueba-v1"); } catch(e){}
+  history.replaceState(null, "", location.pathname + location.search);
+}
 let abiertos = new Set();
 try { abiertos = new Set(JSON.parse(localStorage.getItem(LS) || "[]")); } catch(e){}
 const guardar = () => { try { localStorage.setItem(LS, JSON.stringify([...abiertos])); } catch(e){} };
