@@ -27,6 +27,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;min-height:100%}
+html{overflow-x:clip}
 body{
   font-family:var(--texto);color:var(--tinta);
   background-color:var(--rojo);
@@ -69,6 +70,7 @@ header p{margin:0;color:var(--tinta-suave);font-size:1rem}
 
 /* ---------- rejilla ---------- */
 .caja{
+  position:relative;margin:22px 20px 34px;
   background:linear-gradient(180deg, var(--verde) 0%, var(--verde-osc) 100%);
   border-radius:calc(var(--radio) + 6px);padding:12px;
   box-shadow:0 18px 40px rgba(30,4,6,.45), inset 0 0 0 2px rgba(243,217,139,.35);
@@ -365,6 +367,26 @@ header p{margin:0;color:var(--tinta-suave);font-size:1rem}
 .rasca canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:14px;touch-action:none;cursor:grab;transition:opacity .6s}
 .rasca canvas.fuera{opacity:0;pointer-events:none}
 .pista{font-size:.82rem;color:var(--tinta-suave);text-align:center;margin:8px 0 0}
+/* wombat que camina por el borde del calendario */
+.wombat{position:absolute;left:0;top:0;width:54px;height:36px;padding:0;border:0;background:none;cursor:pointer;z-index:3;
+  transform-origin:50% 100%;will-change:transform;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.wombat svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.35))}
+.wombat:focus-visible{outline:3px solid var(--oro-claro);outline-offset:3px;border-radius:10px}
+.wombat .cuerpo-w{animation:bamboleo .5s ease-in-out infinite}
+.wombat .pata{transform-box:fill-box;transform-origin:50% 0;animation:paso .5s ease-in-out infinite}
+.wombat .pata.b{animation-delay:-.25s}
+@keyframes paso{0%,100%{transform:rotate(22deg)}50%{transform:rotate(-22deg)}}
+@keyframes bamboleo{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.2px)}}
+.wombat.quieto .pata,.wombat.quieto .cuerpo-w{animation:none}
+.wombat .salto{transform-box:view-box}
+.wombat.salta .salto{animation:salto .6s cubic-bezier(.3,.7,.3,1)}
+@keyframes salto{0%,100%{transform:translateY(0)}40%{transform:translateY(-16px) rotate(-6deg)}70%{transform:translateY(0) scaleY(.9)}}
+.wombat .ojo-c{transform-box:fill-box;transform-origin:center;animation:parpadea 4s infinite}
+@keyframes parpadea{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.corazoncito{position:absolute;width:18px;height:18px;color:#ff6b81;pointer-events:none;z-index:4;animation:sube 1.2s ease-out forwards}
+.corazoncito svg{width:100%;height:100%}
+@keyframes sube{from{opacity:1;transform:translate(0,0) scale(.6)}to{opacity:0;transform:translate(var(--dx),-46px) scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.wombat .pata,.wombat .cuerpo-w,.wombat .ojo-c{animation:none}}
 #lluvia{position:fixed;inset:0;pointer-events:none;z-index:25}
 
 .cargando .rejilla{opacity:.85}
@@ -401,7 +423,7 @@ header p{margin:0;color:var(--tinta-suave);font-size:1rem}
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+  <span id="toastI" style="display:contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
   <div><b id="toastT"></b><span id="toastM"></span></div>
 </div>
 
@@ -590,7 +612,9 @@ function actualizarCuenta(){
 }
 
 let toastT;
-function toast(t, m){
+const ICONO_CANDADO = document.querySelector("#toastI").innerHTML;
+function toast(t, m, icono){
+  $("#toastI").innerHTML = icono || ICONO_CANDADO;
   $("#toastT").textContent = t; $("#toastM").textContent = m;
   $("#toast").classList.add("ver");
   clearTimeout(toastT); toastT = setTimeout(() => $("#toast").classList.remove("ver"), 3200);
@@ -779,6 +803,104 @@ $("#sonido").addEventListener("click", () => {
   pintarSonido(); if (sonido) campana("normal");
 });
 pintarSonido();
+
+/* wombat: camina en sentido horario por el borde de la caja verde */
+const WOMBAT_SVG = `<svg viewBox="0 0 54 36" aria-hidden="true"><g class="salto"><g class="cuerpo-w">
+  <rect class="pata b" x="9" y="26" width="6" height="10" rx="3" fill="#4e3d30"/>
+  <rect class="pata" x="31" y="26" width="6" height="10" rx="3" fill="#4e3d30"/>
+  <ellipse cx="22" cy="21" rx="19" ry="12" fill="#8a7259"/>
+  <ellipse cx="21" cy="25" rx="13" ry="6.5" fill="#a58c71"/>
+  <circle cx="4" cy="19" r="2.4" fill="#7a6350"/>
+  <rect class="pata" x="15" y="26" width="6" height="10" rx="3" fill="#5f4b3b"/>
+  <rect class="pata b" x="35" y="26" width="6" height="10" rx="3" fill="#5f4b3b"/>
+  <path d="M33 9c1-4 4-5 6-3l-1 5z" fill="#7a6350"/>
+  <ellipse cx="41.5" cy="17.5" rx="11" ry="9.5" fill="#937b62"/>
+  <path d="M38 9.5c.5-3.5 3-4.5 5-3l-.6 4.5z" fill="#7a6350"/><path d="M39 9c.3-1.8 1.6-2.3 2.6-1.6l-.4 2.4z" fill="#d9a7a0"/>
+  <rect x="47" y="13.5" width="7.5" height="7.5" rx="3.2" fill="#2f241c"/>
+  <ellipse cx="50" cy="15.4" rx="1.5" ry=".8" fill="#fff" opacity=".35"/>
+  <g class="ojo-c"><circle cx="44" cy="14.6" r="1.7" fill="#1e1510"/><circle cx="44.6" cy="14" r=".55" fill="#fff"/></g>
+  <ellipse cx="43" cy="20.5" rx="2.3" ry="1.3" fill="#e88f8f" opacity=".55"/>
+  <path d="M33.5 9.5C35 3 41 -.5 46.5 1.5c-2 1.5-3 4-3 7z" fill="#c4202b"/>
+  <rect x="32.6" y="7.6" width="12.4" height="3.6" rx="1.8" fill="#fff8e7"/>
+  <circle cx="47" cy="2" r="2.3" fill="#fff8e7"/>
+</g></g></svg>`;
+(function wombat(){
+  const caja = $(".caja");
+  const w = document.createElement("button");
+  w.type = "button"; w.className = "wombat"; w.innerHTML = WOMBAT_SVG;
+  w.setAttribute("aria-label", "Saludar al wombat");
+  caja.appendChild(w);
+  const R = 20, HUNDE = 3, VEL = 34, WW = 54, WH = 36;
+  let s = 60, antes = 0, pausa = 0;
+  function punto(s){
+    const W = caja.offsetWidth, H = caja.offsetHeight, L1 = W - 2*R, L2 = H - 2*R, A = Math.PI * R / 2;
+    const P = 2*(L1 + L2) + 4*A; s = ((s % P) + P) % P;
+    const arco = (cx, cy, f0, t) => { const f = f0 + t / R; return [cx + R*Math.cos(f), cy + R*Math.sin(f), f * 180/Math.PI + 90]; };
+    const tramos = [
+      [L1, t => [R + t, 0, 0]],
+      [A,  t => arco(W - R, R, -Math.PI/2, t)],
+      [L2, t => [W, R + t, 90]],
+      [A,  t => arco(W - R, H - R, 0, t)],
+      [L1, t => [W - R - t, H, 180]],
+      [A,  t => arco(R, H - R, Math.PI/2, t)],
+      [L2, t => [0, H - R - t, 270]],
+      [A,  t => arco(R, R, Math.PI, t)]
+    ];
+    for (const [l, f] of tramos){ if (s <= l) return f(s); s -= l; }
+    return [R, 0, 0];
+  }
+  function colocar(){
+    const [x, y, a] = punto(s), rad = a * Math.PI / 180;
+    const px = x - Math.sin(rad) * HUNDE, py = y + Math.cos(rad) * HUNDE;
+    w.style.transform = `translate(${(px - WW/2).toFixed(1)}px, ${(py - WH).toFixed(1)}px) rotate(${a.toFixed(1)}deg)`;
+  }
+  function andar(t){
+    const dt = Math.min(.05, (t - (antes || t)) / 1000); antes = t;
+    if (t > pausa){ s += VEL * dt; w.classList.remove("quieto"); } else w.classList.add("quieto");
+    colocar();
+    requestAnimationFrame(andar);
+  }
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches){ w.classList.add("quieto"); colocar(); addEventListener("resize", colocar); }
+  else requestAnimationFrame(andar);
+
+  const frases = [
+    ["¡Hola! Soy Wombi", "Cuido tus regalos día y noche."],
+    ["Los wombats abrazamos fuerte", "Pero él abraza mejor."],
+    ["Psst…", "Mañana hay otra sorpresa."],
+    ["¿Ya abriste la de hoy?", "Yo no he espiado nada, lo prometo."],
+    ["Dato wombat", "Hacemos popó en forma de cubito. Ahora ya lo sabes."],
+    ["Me gusta este calendario", "Casi tanto como a él le gustas tú."]
+  ];
+  let k = 0;
+  w.addEventListener("click", () => {
+    pausa = performance.now() + 2200;
+    w.classList.remove("salta"); void w.offsetWidth; w.classList.add("salta");
+    const [t, m] = frases[k++ % frases.length];
+    toast(t, m, ICONOS.corazon.replace('class="corazon"', ''));
+    vibrar(15); chillido();
+    const r = w.getBoundingClientRect(), c = caja.getBoundingClientRect();
+    for (let i = 0; i < 3; i++){
+      const h = document.createElement("span"); h.className = "corazoncito";
+      h.innerHTML = ICONOS.corazon.replace('class="corazon"', '');
+      h.style.left = (r.left - c.left + r.width/2 - 9) + "px"; h.style.top = (r.top - c.top - 6) + "px";
+      h.style.setProperty("--dx", ((i - 1) * 18) + "px"); h.style.animationDelay = (i * .12) + "s";
+      caja.appendChild(h); setTimeout(() => h.remove(), 1500);
+    }
+  });
+})();
+function chillido(){
+  if (!sonido) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime;
+    [0, .14].forEach((d, i) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(700 + i*120, t + d); o.frequency.exponentialRampToValueAtTime(1300 + i*200, t + d + .09);
+      g.gain.setValueAtTime(.0001, t + d); g.gain.exponentialRampToValueAtTime(.07, t + d + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d + .12);
+      o.connect(g).connect(ac.destination); o.start(t + d); o.stop(t + d + .14);
+    });
+  } catch(e){}
+}
 
 /* guirnalda: 24 focos que se encienden con cada casilla abierta */
 function pintarGuirnalda(){
