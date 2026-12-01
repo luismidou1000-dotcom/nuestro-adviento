@@ -801,7 +801,7 @@ function juegoMemoria(c, d, ganar){
   $("#tTitulo").textContent = "Encuentra las parejas";
   const simb = ["🍣", "🍉", "🥐", "🦔", "🐈‍⬛", "🎬"];
   const cartas = barajar([...simb, ...simb]);
-  c.innerHTML = `<div class="juego"><div class="tablero">${cartas.map((s, i) => `<button type="button" class="carta" data-s="${s}" aria-label="Carta ${i + 1}"><span class="cara frente" aria-hidden="true">${s}</span><span class="cara dorso"></span></button>`).join("")}</div><p class="pista" id="jPista">Makis, sandía, croissant, erizo, gatito y peli. 0 de 6 parejas</p></div>`;
+  c.innerHTML = `<div class="juego"><div class="tablero">${cartas.map((s, i) => `<button type="button" class="carta" data-s="${s}" aria-label="Carta ${i + 1}"><span class="cara frente" aria-hidden="true">${s}</span><span class="cara dorso"></span></button>`).join("")}</div><p class="pista" id="jPista">Makis, sandía, croissant, puercoespín, gatito y peli. 0 de 6 parejas</p></div>`;
   let abiertas = [], hechas = 0, espera = false, intentos = 0;
   c.querySelectorAll(".carta").forEach(b => b.addEventListener("click", () => {
     if (espera || b.classList.contains("vista")) return;
