@@ -540,7 +540,7 @@ function fuente(u){
 function tipoFinal(d){
   const t = (d.tipo || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
   const alias = {trivia:"trivia",pregunta:"trivia",quiz:"trivia",memoria:"memoria",memory:"memoria",parejas:"memoria",
-                 mono:"mono",banar:"mono",bano:"mono",foca:"foca",trujillo:"sobrevive",sobrevive:"sobrevive",
+                 freddy:"freddy",baile:"freddy",ritmo:"freddy",mono:"mono",banar:"mono",bano:"mono",foca:"foca",trujillo:"sobrevive",sobrevive:"sobrevive",
                  juego:"atrapa",atrapa:"atrapa",makis:"atrapa",rompecabezas:"puzzle",puzzle:"puzzle",cancion:"cancion",musica:"cancion",song:"cancion",foto:"foto",imagen:"foto",photo:"foto",
                  audio:"audio",nota:"audio",video:"video",vale:"vale",cupon:"vale",plan:"plan",invitacion:"plan",texto:"texto",carta:"texto"};
   if (alias[t]) return alias[t];
@@ -577,7 +577,7 @@ window.fotoFallo = img => {
 };
 function partes(t){ return String(t || "").split(/\s*(?:\n|·|•|\|)\s*/).filter(Boolean); }
 
-const JUEGOS = ["trivia", "memoria", "atrapa", "puzzle", "mono", "foca", "sobrevive"];
+const JUEGOS = ["trivia", "memoria", "atrapa", "puzzle", "mono", "foca", "sobrevive", "freddy"];
 function htmlCuerpo(d){
   let tipo = tipoFinal(d);
   if (JUEGOS.includes(tipo)){
@@ -791,7 +791,7 @@ function jugar(d, esEsp, tipo){
     campana(esEsp ? "especial" : "normal"); vibrar([20, 40, 20]);
     setTimeout(() => revelar(d, esEsp, true, true), 750);
   };
-  ({trivia:juegoTrivia, memoria:juegoMemoria, atrapa:juegoAtrapa, puzzle:juegoPuzzle, mono:juegoMono, foca:juegoFoca, sobrevive:juegoTrujillo})[tipo](c, d, ganar);
+  ({trivia:juegoTrivia, memoria:juegoMemoria, atrapa:juegoAtrapa, puzzle:juegoPuzzle, mono:juegoMono, foca:juegoFoca, sobrevive:juegoTrujillo, freddy:juegoFreddy})[tipo](c, d, ganar);
 }
 const sacudir = el => { if (!reducido) el.animate([{transform:"translateX(0)"},{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"translateX(-3px)"},{transform:"translateX(0)"}], {duration:350}); };
 const barajar = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -1225,6 +1225,136 @@ function juegoTrujillo(c, d, ganar){
   reset(); dibujar(0); requestAnimationFrame(() => { if (estado === "intro"){ reset(); dibujar(0); } });
   $("#jA").innerHTML = '<span class="vidas">♥♥♥</span>'; $("#jB").textContent = `${DUR} s`;
   L.capa(`<b>Sobrevive Trujillo</b><p>Ayuda al puercoespín a esquivar las bolitas de cañón durante ${DUR} segundos. Arrastra para moverte y toca para saltar.</p>`, [{t:"¡Vamos!", f:jugar_}]);
+}
+
+/* ---------- Baila con Freddy (ritmo) ---------- */
+function juegoFreddy(c, d, ganar){
+  $("#tTitulo").textContent = "Baila con Freddy";
+  const L = prepararLienzo(c, 420), x = L.x;
+  const BPM = 104, BEAT = 60 / BPM, VIAJE = 1.7, LEAD = 2.2;
+  const COL = ["#e5383b", "#4fbf6f", "#f3c14a"], TONO = [523.25, 659.25, 783.99];
+  // coreografía: [tiempo en beats, carril]
+  const PATRON = [[0,0],[1,1],[2,2],[3,1],[4,0],[5,0],[6,2],[7,1],[8,0],[8.5,1],[9,2],[10,1],[11,0],[12,2],[13,2],[14,1],[15,0],
+    [16,1],[17,0],[17.5,1],[18,2],[19,1],[20,0],[21,2],[22,0],[23,2],[24,1],[24.5,1],[25,0],[26,2],[27,1],[28,0],[28.5,1],[29,2],[30,1],[31,0],
+    [32,0],[32,2],[34,1],[35,0],[35.5,1],[36,2],[37,1],[38,0],[39,2],[40,1],[40,0],[42,2]];
+  const ULT = 42;
+  let estado = "intro", t0, notas, puntos, combo, mejor, aciertos, golpes, avisos, ultBeat, pose, tropiezo, luces;
+  const reset = () => { L.medir(); notas = PATRON.map(([b, carril]) => ({b, carril, hecho: false, perdida: false})); puntos = 0; combo = 0; mejor = 0; aciertos = 0; golpes = [0, 0, 0]; avisos = []; ultBeat = -99; pose = 0; tropiezo = 0; luces = 0; };
+  const objY = () => L.H - 62, carrilX = i => L.W * (.22 + i * .28);
+  const ahora = () => (performance.now() - t0) / 1000 - LEAD;
+  function escenario(t, beatF){
+    const g = x.createLinearGradient(0, 0, 0, L.H); g.addColorStop(0, "#1a0b2e"); g.addColorStop(1, "#3b1250");
+    x.fillStyle = g; x.fillRect(0, 0, L.W, L.H);
+    const pulso = estado === "jugando" ? Math.max(0, 1 - (beatF % 1) * 3) : 0;
+    [["rgba(229,56,59,", .25], ["rgba(79,191,111,", .5], ["rgba(243,193,74,", .75]].forEach(([cc, px], i) => {
+      const a = Math.sin(t/900 + i*2) * .5;
+      x.save(); x.translate(L.W*px, -10); x.rotate(a);
+      const lg = x.createLinearGradient(0, 0, 0, L.H*.8); lg.addColorStop(0, cc + (.35 + pulso*.3) + ")"); lg.addColorStop(1, cc + "0)");
+      x.fillStyle = lg; x.beginPath(); x.moveTo(-6, 0); x.lineTo(6, 0); x.lineTo(70, L.H*.8); x.lineTo(-70, L.H*.8); x.fill(); x.restore();
+    });
+    x.fillStyle = "#2b2b3a"; x.fillRect(0, 22, L.W, 6);
+    x.fillStyle = "#120818"; x.beginPath(); x.roundRect(L.W*.18, L.H*.42, L.W*.64, 12, 3); x.fill();
+    for (let i = 0; i < 14; i++){
+      const hx = (i + .5) * L.W / 14, hy = objY() + 30 + (i % 2) * 6 - pulso * (i % 3 ? 6 : 2);
+      x.fillStyle = "rgba(10,4,16,.85)"; x.beginPath(); x.arc(hx, hy, 13, 0, 7); x.fill(); x.fillRect(hx - 14, hy + 6, 28, 30);
+      if (i % 4 === 1){ x.strokeStyle = "rgba(10,4,16,.85)"; x.lineWidth = 6; x.lineCap = "round"; x.beginPath(); x.moveTo(hx + 8, hy + 8); x.lineTo(hx + 18, hy - 18 - pulso*8); x.stroke(); }
+    }
+  }
+  function freddy(t, beatF){
+    const cx = L.W/2, cy = L.H*.3;
+    const rebote = estado === "jugando" ? Math.abs(Math.sin(beatF * Math.PI)) * 8 : Math.abs(Math.sin(t/300)) * 4;
+    const lado = estado === "jugando" ? Math.sin(beatF * Math.PI) : 0;
+    x.save(); x.translate(cx, cy - rebote);
+    if (tropiezo > 0) x.rotate(Math.sin(tropiezo * 30) * .2);
+    x.fillStyle = "rgba(0,0,0,.3)"; x.beginPath(); x.ellipse(0, 62 + rebote, 34, 6, 0, 0, 7); x.fill();
+    x.strokeStyle = "#d9c9a6"; x.lineWidth = 12; x.lineCap = "round";
+    x.beginPath(); x.moveTo(-12, 40); x.lineTo(-16 - lado*6, 60); x.moveTo(12, 40); x.lineTo(16 - lado*6, 60); x.stroke();
+    const arriba = pose > 0;
+    const brazo = (sx, dir) => { x.beginPath(); x.moveTo(sx, 4); if (arriba) x.lineTo(sx + dir*18, -34); else x.lineTo(sx + dir*22, 20 + lado*dir*12); x.stroke(); };
+    x.lineWidth = 11; brazo(-24, -1); brazo(24, 1);
+    x.fillStyle = "#e6d8b8"; x.beginPath(); x.ellipse(0, 16, 30, 32, 0, 0, 7); x.fill();
+    x.fillStyle = "#f3ead6"; x.beginPath(); x.ellipse(0, 24, 18, 20, 0, 0, 7); x.fill();
+    x.fillStyle = "#3f9a52"; x.beginPath(); x.moveTo(-26, -8); x.quadraticCurveTo(0, 6, 26, -8); x.lineTo(24, 2); x.quadraticCurveTo(0, 16, -24, 2); x.fill();
+    x.beginPath(); x.moveTo(8, 6); x.lineTo(20, 28); x.lineTo(28, 24); x.lineTo(16, 4); x.fill();
+    x.fillStyle = "#f0c9a5"; x.beginPath(); x.arc(0, -26, 22, 0, 7); x.fill();
+    x.fillStyle = "#c4202b";
+    x.beginPath(); x.arc(0, -30, 26, Math.PI*1.02, Math.PI*1.98); x.lineTo(26, -22); x.quadraticCurveTo(0, -44, -26, -22); x.fill();
+    const or = Math.sin(beatF * Math.PI) * .25;
+    x.save(); x.translate(-24, -24); x.rotate(.25 + or); x.beginPath(); x.ellipse(0, 18, 8, 22, 0, 0, 7); x.fill(); x.restore();
+    x.save(); x.translate(24, -24); x.rotate(-.25 - or); x.beginPath(); x.ellipse(0, 18, 8, 22, 0, 0, 7); x.fill(); x.restore();
+    x.fillStyle = "#2a1a12"; x.beginPath(); x.ellipse(0, -48, 18, 6, 0, Math.PI, 0); x.fill();
+    x.strokeStyle = "#1c1c1c"; x.lineWidth = 2.2;
+    x.beginPath(); x.roundRect(-17, -32, 14, 10, 2); x.roundRect(3, -32, 14, 10, 2); x.moveTo(-3, -27); x.lineTo(3, -27); x.stroke();
+    x.fillStyle = "#1c1c1c";
+    if (arriba){ x.lineWidth = 1.8; x.beginPath(); x.arc(-10, -26, 2.6, Math.PI, 0); x.moveTo(12.6, -26); x.arc(10, -26, 2.6, Math.PI, 0); x.stroke(); }
+    else { x.beginPath(); x.arc(-10, -27, 2.2, 0, 7); x.arc(10, -27, 2.2, 0, 7); x.fill(); }
+    x.strokeStyle = "#7a3b2a"; x.lineWidth = 2.2; x.beginPath();
+    if (tropiezo > 0) x.arc(0, -10, 4, 1.15*Math.PI, 1.85*Math.PI); else x.arc(0, -16, 7, .15*Math.PI, .85*Math.PI);
+    x.stroke();
+    x.fillStyle = "rgba(232,143,143,.5)"; x.beginPath(); x.arc(-15, -16, 3.5, 0, 7); x.arc(15, -16, 3.5, 0, 7); x.fill();
+    x.restore();
+  }
+  function pista(tn){
+    for (let i = 0; i < 3; i++){
+      const cx = carrilX(i);
+      x.strokeStyle = "rgba(255,255,255,.12)"; x.lineWidth = 2; x.beginPath(); x.moveTo(cx, L.H*.45); x.lineTo(cx, objY()); x.stroke();
+      const brillo = golpes[i];
+      x.fillStyle = `rgba(255,255,255,${.08 + brillo*.35})`; x.beginPath(); x.arc(cx, objY(), 26 + brillo*6, 0, 7); x.fill();
+      x.strokeStyle = COL[i]; x.lineWidth = 4; x.beginPath(); x.arc(cx, objY(), 24, 0, 7); x.stroke();
+    }
+    for (const n of notas){
+      if (n.hecho) continue;
+      const tt = n.b * BEAT - tn; if (tt > VIAJE || tt < -.35) continue;
+      const k = 1 - tt / VIAJE, y = L.H*.45 + (objY() - L.H*.45) * k, cx = carrilX(n.carril), r = 12 + k*8;
+      x.globalAlpha = n.perdida ? .3 : 1;
+      x.fillStyle = COL[n.carril]; x.beginPath(); x.arc(cx, y, r, 0, 7); x.fill();
+      x.fillStyle = "rgba(255,255,255,.55)"; x.beginPath(); x.arc(cx - r*.3, y - r*.3, r*.3, 0, 7); x.fill();
+      x.fillStyle = "#fff"; x.beginPath(); x.ellipse(cx + 2, y + 2, r*.28, r*.22, 0, 0, 7); x.fill(); x.fillRect(cx + r*.22, y - r*.55, 2, r*.6);
+      x.globalAlpha = 1;
+    }
+    for (const a of avisos){ x.globalAlpha = Math.max(0, a.v); x.fillStyle = a.c; x.font = "800 17px Figtree, sans-serif"; x.textAlign = "center"; x.fillText(a.t, a.x, a.y); x.textAlign = "start"; x.globalAlpha = 1; }
+  }
+  function dibujar(t){ const tn = estado === "jugando" ? ahora() : -LEAD; const beatF = Math.max(0, tn / BEAT); escenario(t, beatF); freddy(t, beatF); pista(tn);
+    if (estado === "jugando" && tn < 0){ x.fillStyle = "#fff8e7"; x.font = "800 40px Fraunces, Georgia, serif"; x.textAlign = "center"; x.fillText(String(Math.ceil(-tn)), L.W/2, L.H*.62); x.textAlign = "start"; } }
+  function tocar(i){
+    if (estado !== "jugando") return;
+    golpes[i] = 1;
+    const tn = ahora(); let mejorN = null, dif = 9;
+    for (const n of notas){ if (n.hecho || n.perdida || n.carril !== i) continue; const dd = Math.abs(n.b * BEAT - tn); if (dd < dif){ dif = dd; mejorN = n; } }
+    if (mejorN && dif < .19){
+      mejorN.hecho = true; aciertos++; combo++; mejor = Math.max(mejor, combo); pose = .25;
+      const perfecto = dif < .08; puntos += perfecto ? 2 : 1;
+      tono(TONO[i], .22, "triangle", .07); vibrar(perfecto ? 14 : 8);
+      avisos.push({t: perfecto ? "¡Perfecto!" : "¡Bien!", c: perfecto ? "#f3d98b" : "#bfe6c7", x: carrilX(i), y: objY() - 40, v: 1});
+    } else { combo = 0; tono(180, .08, "square", .02); }
+  }
+  L.cv.addEventListener("pointerdown", e => { const [px] = L.pos(e); const i = px < L.W*.36 ? 0 : px < L.W*.64 ? 1 : 2; tocar(i); });
+  document.addEventListener("keydown", function k(e){ if (!L.cv.isConnected){ document.removeEventListener("keydown", k); return; } const m = {ArrowLeft:0, ArrowDown:1, ArrowRight:2, a:0, s:1, d:2}[e.key]; if (m !== undefined){ e.preventDefault(); tocar(m); } });
+  function jugar_(){
+    reset(); estado = "jugando"; t0 = performance.now();
+    $("#jPista").textContent = "Toca el círculo de su color justo cuando la nota llegue. Con el teclado: ← ↓ →.";
+    L.bucle((dt, t) => {
+      if (estado !== "jugando") return false;
+      const tn = ahora(), beat = Math.floor(tn / BEAT);
+      if (beat !== ultBeat && tn >= 0 && beat <= ULT + 1){ ultBeat = beat; tono(70, .16, "sine", .14, 40); if (beat % 2) setTimeout(() => tono(3000, .03, "square", .012), BEAT * 500); }
+      for (let i = 0; i < 3; i++) golpes[i] = Math.max(0, golpes[i] - dt*4);
+      pose = Math.max(0, pose - dt); tropiezo = Math.max(0, tropiezo - dt);
+      for (const n of notas){ if (!n.hecho && !n.perdida && tn - n.b * BEAT > .2){ n.perdida = true; combo = 0; tropiezo = .35; avisos.push({t: "Uy", c: "#ff9aa2", x: carrilX(n.carril), y: objY() - 40, v: 1}); } }
+      for (const a of avisos){ a.y -= 40*dt; a.v -= dt*1.6; } avisos = avisos.filter(a => a.v > 0);
+      const pct = Math.round(aciertos / notas.length * 100);
+      $("#jA").textContent = `Aciertos ${pct}%`; $("#jB").textContent = combo > 2 ? `Combo x${combo}` : "";
+      dibujar(t);
+      if (tn > ULT * BEAT + 1.2){
+        estado = "fin";
+        if (pct >= 55){ campana("normal"); lluvia("confeti"); vibrar([20, 40, 20]); L.capa(`<b>¡Freddy bailó toda la noche!</b><p>Acertaste el ${pct}% y tu mejor combo fue de ${mejor}. Ahora sí, a ver sus capítulos.</p>`, [{t:"Ver mi sorpresa", f:ganar}]); }
+        else L.perder("Freddy se tropezó", `Acertaste el ${pct}%. Necesitas 55% para que termine su baile.`, jugar_, ganar);
+        return false;
+      }
+    });
+  }
+  reset(); dibujar(0); requestAnimationFrame(() => { if (estado === "intro"){ reset(); dibujar(0); } });
+  $("#jA").textContent = "Aciertos 0%"; $("#jB").textContent = "";
+  L.capa(`<b>Baila con Freddy</b><p>Freddy está en el concierto y quiere bailar. Toca cada nota cuando llegue a su círculo para que no pierda el ritmo.</p>`, [{t:"¡A bailar!", f:jugar_}]);
 }
 
 function juegoTrivia(c, d, ganar){
