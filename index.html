@@ -425,6 +425,43 @@ header p{margin:0;color:var(--tinta-suave);font-size:1rem}
 .capa p{margin:0;font-size:.95rem;line-height:1.45;max-width:32ch}
 .capa .boton.sec{color:#fff8e7;border-color:#fff8e7}
 .vidas{color:#e5383b;letter-spacing:2px}
+/* juegos mejorados: trivia, memoria, rompecabezas */
+.tv-cabeza{display:flex;align-items:center;gap:10px;text-align:left}
+.wombi-mini{flex:none;width:84px;height:56px;display:block}
+.wombi-mini svg{width:100%;height:100%;overflow:visible}
+.wombi-mini .cuerpo-w{animation:bamboleo .9s ease-in-out infinite}
+.wombi-mini .salto{transform-box:view-box}
+.wombi-mini.salta .salto{animation:salto .6s cubic-bezier(.3,.7,.3,1) 2}
+.globo{position:relative;flex:1;background:#fff;border:1.5px solid var(--papel-borde);border-radius:14px;padding:10px 12px;font-size:.92rem;line-height:1.35;color:var(--tinta)}
+.globo::before{content:"";position:absolute;left:-8px;top:50%;width:14px;height:14px;background:#fff;border-left:1.5px solid var(--papel-borde);border-bottom:1.5px solid var(--papel-borde);transform:translateY(-50%) rotate(45deg)}
+.tv-preg{background:var(--verde);color:var(--crema);border-radius:14px;padding:14px 14px 16px;box-shadow:inset 0 0 0 5px var(--verde), inset 0 0 0 6.5px rgba(243,217,139,.6)}
+.tv-preg small{font:700 .64rem/1 var(--texto);letter-spacing:.2em;text-transform:uppercase;color:var(--oro-claro)}
+.tv-preg .preg{color:var(--crema);margin:8px 0 0}
+.op{display:flex;align-items:center;gap:12px}
+.op .letra{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 .8rem/1 var(--texto);background:var(--crema-2);color:var(--rojo)}
+.op.bien .letra{background:var(--oro-claro);color:var(--verde)}
+.op.mal .letra{background:#e7b4b4;color:#8a4a4a}
+.mesa{position:relative;border-radius:16px;padding:10px;overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 0%, #2c6a3d 0%, var(--verde) 55%, var(--verde-osc) 100%);box-shadow:inset 0 0 0 3px rgba(243,217,139,.35), inset 0 6px 20px rgba(0,0,0,.35)}
+.mesa .capa{border-radius:16px}
+.carta .frente{background:radial-gradient(circle at 50% 38%, #fff 0%, var(--fondo, #fffaf0) 70%);flex-direction:column;gap:2px;display:flex;align-items:center;justify-content:center}
+.carta .frente i{font-style:normal;font-size:clamp(1.5rem,7vw,2rem);line-height:1}
+.carta .frente em{font:700 .5rem/1 var(--texto);letter-spacing:0;max-width:94%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:uppercase;color:var(--tinta-suave);font-style:normal}
+.carta.par .frente{box-shadow:inset 0 0 0 3px #7fb08a, 0 0 14px rgba(243,217,139,.8)}
+.carta.par{animation:latePar .5s ease}
+@keyframes latePar{40%{transform:scale(1.1)}}
+.carta.mal{animation:sacude .35s ease}
+@keyframes sacude{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.mini-boton{font:700 .78rem/1 var(--texto);padding:7px 10px;border-radius:999px;border:1.5px solid var(--verde);background:transparent;color:var(--verde);cursor:pointer;touch-action:manipulation}
+.mesa-foto{padding:8px}
+.modelo{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:cover;border-radius:12px;z-index:2;box-shadow:0 0 0 3px var(--oro-claro)}
+.pieza.bien{box-shadow:inset 0 0 0 2px rgba(127,200,140,.9)}
+.pieza.pop{animation:popPieza .3s ease}
+@keyframes popPieza{50%{transform:scale(.9)}}
+.piezas.listo .pieza{box-shadow:none}
+.brillo{position:absolute;inset:8px;border-radius:12px;pointer-events:none;background:linear-gradient(115deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%);background-size:250% 100%;background-position:150% 0;opacity:0}
+.brillo.ver{animation:brilloFoto 1.2s ease forwards}
+@keyframes brilloFoto{0%{opacity:1;background-position:150% 0}100%{opacity:1;background-position:-60% 0}}
 #jCv{width:100%;height:300px;border-radius:14px;touch-action:none;display:block;
   background:linear-gradient(180deg,#203f2b 0%,#14301f 100%)}
 .fila-botones{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
@@ -1357,143 +1394,193 @@ function juegoFreddy(c, d, ganar){
   L.capa(`<b>Baila con Freddy</b><p>Freddy está en el concierto y quiere bailar. Toca cada nota cuando llegue a su círculo para que no pierda el ritmo.</p>`, [{t:"¡A bailar!", f:jugar_}]);
 }
 
+/* ---------- Trivia ---------- */
 function juegoTrivia(c, d, ganar){
-  $("#tTitulo").textContent = "Primero, una pregunta";
+  $("#tTitulo").textContent = "Pregunta del día";
   const [preg, ok, ...malas] = String(d.detalle || "").split("|").map(x => x.trim()).filter(Boolean);
   if (!preg || !ok) return ganar();
   const ops = barajar([ok, ...malas]);
-  c.innerHTML = `<div class="juego"><p class="preg">${esc(preg)}</p><div class="ops">${ops.map((o, i) => `<button type="button" class="op" data-i="${i}">${esc(o)}</button>`).join("")}</div><p class="pista" id="jPista">Responde bien y se abre tu sorpresa</p></div>`;
-  const fallos = ["Casi. Inténtalo otra vez", "Mmm, no. Piénsalo bien", "Wombi dice que no es esa"];
+  c.innerHTML = `<div class="juego trivia2">
+    <div class="tv-cabeza"><span class="wombi-mini" id="jWombi">${WOMBAT_SVG}</span><div class="globo" id="jGlobo">¿Te la sabes? Yo sí, pero no te digo.</div></div>
+    <div class="tv-preg"><small>Pregunta del día ${d.dia}</small><p class="preg">${esc(preg)}</p></div>
+    <div class="ops">${ops.map((o, i) => `<button type="button" class="op" data-i="${i}"><span class="letra">${"ABCDE"[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>
+    <p class="pista" id="jPista">Responde bien y se abre tu sorpresa</p></div>`;
+  const fallos = ["Casi. Inténtalo otra vez", "Mmm, no. Piénsalo bien", "Wombi dice que no es esa", "¡Frío, frío!"];
   let f = 0;
+  const wombi = $("#jWombi");
   c.querySelectorAll(".op").forEach(b => b.addEventListener("click", () => {
     if (ops[b.dataset.i] === ok){
       b.classList.add("bien"); c.querySelectorAll(".op").forEach(x => x.disabled = true);
-      $("#jPista").textContent = "¡Exacto!"; ganar();
+      $("#jGlobo").textContent = "¡Exacto! Eres una genia.";
+      wombi.classList.remove("salta"); void wombi.offsetWidth; wombi.classList.add("salta");
+      $("#jPista").textContent = ""; lluvia("confeti"); ganar();
     } else {
-      b.classList.add("mal"); b.disabled = true; sacudir(b); vibrar(60);
-      $("#jPista").textContent = fallos[f++ % fallos.length];
+      b.classList.add("mal"); b.disabled = true; sacudir(b); vibrar(60); tono(200, .15, "square", .03, 140);
+      $("#jGlobo").textContent = fallos[f++ % fallos.length];
     }
   }));
   setTimeout(() => c.querySelector(".op")?.focus({preventScroll:true}), 80);
 }
 
+/* ---------- Memoria ---------- */
 function juegoMemoria(c, d, ganar){
-  $("#tTitulo").textContent = "Encuentra las parejas";
-  const simb = ["🍣", "🍉", "🥐", "🦔", "🐈‍⬛", "🎬"];
-  const cartas = barajar([...simb, ...simb]);
-  c.innerHTML = `<div class="juego"><div class="tablero">${cartas.map((s, i) => `<button type="button" class="carta" data-s="${s}" aria-label="Carta ${i + 1}"><span class="cara frente" aria-hidden="true">${s}</span><span class="cara dorso"></span></button>`).join("")}</div><p class="pista" id="jPista">Makis, sandía, croissant, puercoespín, gatito y peli. 0 de 6 parejas</p></div>`;
-  let abiertas = [], hechas = 0, espera = false, intentos = 0;
-  c.querySelectorAll(".carta").forEach(b => b.addEventListener("click", () => {
+  $("#tTitulo").textContent = "Memoria de wombat";
+  const SIMB = [["🍣","makis","#ffe1e6"], ["🍉","sandía","#e3f6e2"], ["🥐","croissant","#fff0d6"], ["🦔","puercoespín","#efe3d6"], ["🐈‍⬛","gatito","#e6e4f5"], ["🎬","peli","#dff0fb"]];
+  const cartas = barajar([...SIMB, ...SIMB]);
+  c.innerHTML = `<div class="juego"><div class="marcador"><span id="jA">Parejas 0 / 6</span><span id="jB">0 intentos</span></div>
+    <div class="mesa"><div class="tablero">${cartas.map(([s, n, col], i) => `<button type="button" class="carta" data-s="${n}" aria-label="Carta ${i + 1}" disabled><span class="cara frente" aria-hidden="true" style="--fondo:${col}"><i>${s}</i><em>${n}</em></span><span class="cara dorso"></span></button>`).join("")}</div>
+    <div class="capa" id="jCapa" hidden></div></div><p class="pista" id="jPista"></p></div>`;
+  const todas = [...c.querySelectorAll(".carta")];
+  const capa = (html, botones) => { const k = $("#jCapa"); k.innerHTML = html + `<div class="fila-botones">${botones.map((b, i) => `<button type="button" class="boton" data-i="${i}">${b.t}</button>`).join("")}</div>`; k.hidden = false; k.querySelectorAll("button").forEach(btn => btn.onclick = () => { k.hidden = true; botones[btn.dataset.i].f(); }); setTimeout(() => k.querySelector("button")?.focus({preventScroll:true}), 60); };
+  let abiertas = [], hechas = 0, espera = true, intentos = 0;
+  function empezar(){
+    $("#jPista").textContent = "Memorízalas…";
+    todas.forEach((b, i) => setTimeout(() => { b.classList.add("vista"); campanaSuave(); }, i * 60));
+    setTimeout(() => {
+      todas.forEach(b => b.classList.remove("vista"));
+      setTimeout(() => { espera = false; todas.forEach(b => b.disabled = false); $("#jPista").textContent = "Toca dos cartas para encontrar las parejas."; }, 450);
+    }, 2400);
+  }
+  todas.forEach(b => b.addEventListener("click", () => {
     if (espera || b.classList.contains("vista")) return;
-    b.classList.add("vista"); b.setAttribute("aria-label", b.dataset.s); abiertas.push(b); campanaSuave();
+    b.classList.add("vista"); b.setAttribute("aria-label", b.dataset.s); abiertas.push(b); tono(660, .06, "sine", .04, 880);
     if (abiertas.length < 2) return;
     const [a, z] = abiertas; abiertas = []; intentos++;
+    $("#jB").textContent = `${intentos} intento${intentos === 1 ? "" : "s"}`;
     if (a.dataset.s === z.dataset.s){
-      a.classList.add("par"); z.classList.add("par"); hechas++; vibrar(15);
-      $("#jPista").textContent = hechas === 6 ? `¡Lo lograste en ${intentos} intentos!` : `${hechas} de 6 parejas`;
-      if (hechas === 6) ganar();
+      a.classList.add("par"); z.classList.add("par"); hechas++; vibrar(15); tono(880, .12, "triangle", .06, 1320);
+      $("#jA").textContent = `Parejas ${hechas} / 6`;
+      if (hechas === 6){ espera = true; campana("normal"); lluvia("confeti");
+        setTimeout(() => capa(`<b>¡Memoria de wombat!</b><p>Encontraste las 6 parejas en ${intentos} intentos.</p>`, [{t:"Ver mi sorpresa", f:ganar}]), 700); }
     } else {
       espera = true;
-      setTimeout(() => { a.classList.remove("vista"); z.classList.remove("vista"); a.setAttribute("aria-label", "Carta"); z.setAttribute("aria-label", "Carta"); espera = false; }, 800);
+      setTimeout(() => { a.classList.add("mal"); z.classList.add("mal"); }, 350);
+      setTimeout(() => { a.classList.remove("vista", "mal"); z.classList.remove("vista", "mal"); a.setAttribute("aria-label", "Carta"); z.setAttribute("aria-label", "Carta"); espera = false; }, 900);
     }
   }));
+  capa(`<b>Memoria de wombat</b><p>Te muestro las 12 cartas un ratito. Memorízalas y luego encuentra las 6 parejas.</p>`, [{t:"¡Empezar!", f:empezar}]);
 }
 
+/* ---------- Atrapa makis con Wombi ---------- */
 function juegoAtrapa(c, d, ganar){
   $("#tTitulo").textContent = "Ayuda a Wombi";
-  const META = 12, TIEMPO = 30;
-  c.innerHTML = `<div class="juego"><div class="marcador"><span id="jPts">0 / ${META} makis</span><span id="jT">${TIEMPO} s</span></div>
-    <canvas id="jCv" aria-label="Juego: mueve a Wombi para atrapar makis"></canvas>
-    <p class="pista" id="jPista">Arrastra a Wombi con el dedo. Atrapa ${META} makis y esquiva las palomas.</p>
-    <div class="fila-botones"><button type="button" class="boton" id="jGo">Empezar</button></div></div>`;
-  const cv = $("#jCv"), x = cv.getContext("2d");
+  const META = 15, DUR = 30;
+  const L = prepararLienzo(c, 420), x = L.x;
   const img = new Image();
   img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(WOMBAT_SVG.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '));
-  let W, H, px, pts, cosas, t0, ult, fin, falla = 0, corriendo = false, golpe = 0;
-  const medir = () => { const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height; cv.width = W*dpr; cv.height = H*dpr; x.setTransform(dpr,0,0,dpr,0,0); };
-  medir(); px = W / 2;
-  const mover = e => { const r = cv.getBoundingClientRect(); px = Math.max(28, Math.min(W - 28, e.clientX - r.left)); };
-  cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); mover(e); });
-  cv.addEventListener("pointermove", e => { if (e.buttons || e.pointerType !== "mouse") mover(e); else mover(e); });
-  document.addEventListener("keydown", function k(e){ if (!cv.isConnected){ document.removeEventListener("keydown", k); return; } if (e.key === "ArrowLeft") px = Math.max(28, px - 24); if (e.key === "ArrowRight") px = Math.min(W - 28, px + 24); });
-  const maki = (a, b) => { x.fillStyle = "#16301f"; x.beginPath(); x.arc(a, b, 11, 0, 7); x.fill(); x.fillStyle = "#fff8e7"; x.beginPath(); x.arc(a, b, 8, 0, 7); x.fill(); x.fillStyle = "#ef7f8f"; x.beginPath(); x.arc(a, b, 3.6, 0, 7); x.fill(); x.fillStyle = "#7cc48a"; x.beginPath(); x.arc(a + 2.5, b + 1.5, 1.8, 0, 7); x.fill(); };
-  const corazon = (a, b) => { x.save(); x.translate(a, b); x.fillStyle = "#ff6b81"; x.beginPath(); x.moveTo(0, 9); x.bezierCurveTo(-13, 0, -10, -11, 0, -5); x.bezierCurveTo(10, -11, 13, 0, 0, 9); x.fill(); x.restore(); };
-  const paloma = (a, b, t) => { const ala = Math.sin(t / 90) * 5; x.fillStyle = "#a9b0b8"; x.beginPath(); x.ellipse(a, b, 13, 8, 0, 0, 7); x.fill(); x.fillStyle = "#8d949c"; x.beginPath(); x.moveTo(a - 3, b - 2); x.lineTo(a - 14, b - 10 - ala); x.lineTo(a + 4, b - 4); x.fill(); x.fillStyle = "#a9b0b8"; x.beginPath(); x.arc(a + 11, b - 5, 5.5, 0, 7); x.fill(); x.fillStyle = "#e8913c"; x.beginPath(); x.moveTo(a + 16, b - 6); x.lineTo(a + 21, b - 4); x.lineTo(a + 16, b - 3); x.fill(); x.fillStyle = "#222"; x.beginPath(); x.arc(a + 12.5, b - 6, 1.1, 0, 7); x.fill(); };
+  let estado = "intro", px, obj, pts, combo, mejor, cosas, fx, trans, prox, golpe, aplasta;
+  const reset = () => { L.medir(); px = obj = L.W/2; pts = 0; combo = 0; mejor = 0; cosas = []; fx = []; trans = 0; prox = .4; golpe = 0; aplasta = 0; };
+  const suelo = () => L.H - 40;
+  function fondo(t){
+    const g = x.createLinearGradient(0, 0, 0, L.H); g.addColorStop(0, "#14213d"); g.addColorStop(.7, "#3a2a5a"); g.addColorStop(1, "#5b3a4a");
+    x.fillStyle = g; x.fillRect(0, 0, L.W, L.H);
+    x.fillStyle = "rgba(255,250,230,.7)"; for (let i = 0; i < 26; i++){ const tw = .5 + .5*Math.sin(t/400 + i*1.7); x.globalAlpha = .3 + tw*.6; x.beginPath(); x.arc((i*97) % L.W, (i*43) % (L.H*.5), 1.2, 0, 7); x.fill(); } x.globalAlpha = 1;
+    x.fillStyle = "#f6e7b0"; x.beginPath(); x.arc(L.W*.82, 46, 18, 0, 7); x.fill(); x.fillStyle = "#14213d"; x.beginPath(); x.arc(L.W*.82 + 7, 41, 16, 0, 7); x.fill();
+    x.strokeStyle = "rgba(0,0,0,.5)"; x.lineWidth = 1.5; x.beginPath(); x.moveTo(0, 18); x.quadraticCurveTo(L.W/2, 46, L.W, 18); x.stroke();
+    for (let i = 0; i < 5; i++){ const lx = (i + .5) * L.W/5, ly = 18 + Math.sin((lx / L.W) * Math.PI) * 26, sw = Math.sin(t/600 + i) * .12;
+      x.save(); x.translate(lx, ly); x.rotate(sw); x.fillStyle = "rgba(255,120,80,.25)"; x.beginPath(); x.arc(0, 18, 26, 0, 7); x.fill();
+      x.fillStyle = i % 2 ? "#e5383b" : "#f08c3a"; x.beginPath(); x.ellipse(0, 18, 11, 14, 0, 0, 7); x.fill(); x.fillStyle = "#2b1a12"; x.fillRect(-6, 3, 12, 3); x.fillRect(-6, 30, 12, 3);
+      x.strokeStyle = "rgba(0,0,0,.25)"; x.lineWidth = 1; x.beginPath(); x.moveTo(-11, 14); x.lineTo(11, 14); x.moveTo(-11, 22); x.lineTo(11, 22); x.stroke(); x.restore(); }
+    x.fillStyle = "#7a4a2a"; x.fillRect(0, suelo() + 6, L.W, L.H); x.fillStyle = "#94603a"; x.fillRect(0, suelo() + 6, L.W, 7);
+    x.strokeStyle = "rgba(0,0,0,.18)"; for (let i = 0; i < L.W; i += 46){ x.beginPath(); x.moveTo(i, suelo() + 13); x.lineTo(i + 20, L.H); x.stroke(); }
+  }
+  const maki = (a, b, oro, r) => { x.save(); x.translate(a, b); x.rotate(r); x.fillStyle = oro ? "#c9962f" : "#16301f"; x.beginPath(); x.arc(0, 0, 12, 0, 7); x.fill(); if (oro){ x.strokeStyle = "#fff1bf"; x.lineWidth = 2; x.stroke(); }
+    x.fillStyle = "#fff8e7"; x.beginPath(); x.arc(0, 0, 8.6, 0, 7); x.fill(); x.fillStyle = oro ? "#f3c14a" : "#ef7f8f"; x.beginPath(); x.arc(0, 0, 4, 0, 7); x.fill(); x.fillStyle = "#7cc48a"; x.beginPath(); x.arc(2.6, 1.8, 1.9, 0, 7); x.fill(); x.restore(); };
+  const corazon = (a, b, s) => { x.save(); x.translate(a, b); x.scale(s, s); x.fillStyle = "#ff6b81"; x.beginPath(); x.moveTo(0, 9); x.bezierCurveTo(-13, 0, -10, -11, 0, -5); x.bezierCurveTo(10, -11, 13, 0, 0, 9); x.fill(); x.restore(); };
+  const paloma = (a, b, t) => { const ala = Math.sin(t/80) * 7; x.fillStyle = "#a9b0b8"; x.beginPath(); x.ellipse(a, b, 14, 8, 0, 0, 7); x.fill(); x.fillStyle = "#7c848c"; x.beginPath(); x.moveTo(a - 3, b - 2); x.lineTo(a - 16, b - 10 - ala); x.lineTo(a + 4, b - 4); x.fill(); x.fillStyle = "#6c9a8c"; x.beginPath(); x.arc(a + 10, b - 3, 4.6, 0, 7); x.fill(); x.fillStyle = "#a9b0b8"; x.beginPath(); x.arc(a + 12, b - 6, 5.4, 0, 7); x.fill(); x.fillStyle = "#e8913c"; x.beginPath(); x.moveTo(a + 17, b - 7); x.lineTo(a + 22, b - 5); x.lineTo(a + 17, b - 4); x.fill(); x.fillStyle = "#c22"; x.beginPath(); x.arc(a + 13.5, b - 7, 1.2, 0, 7); x.fill(); };
   function dibujar(t){
-    x.clearRect(0, 0, W, H);
-    x.fillStyle = "rgba(255,250,240,.08)"; for (let i = 0; i < 24; i++) { x.beginPath(); x.arc((i * 73) % W, (i * 131 + t / 40) % H, 1.5, 0, 7); x.fill(); }
-    for (const o of cosas){ if (o.k === "m") maki(o.x, o.y); else if (o.k === "c") corazon(o.x, o.y); else paloma(o.x, o.y, t); }
-    x.save(); if (golpe > t) x.globalAlpha = .45 + .45 * Math.sin(t / 40);
-    x.drawImage(img, px - 32, H - 46, 64, 43); x.restore();
+    fondo(t);
+    for (const o of cosas){ if (o.k === "m") maki(o.x, o.y, false, o.r); else if (o.k === "o") maki(o.x, o.y, true, o.r); else if (o.k === "c") corazon(o.x, o.y, 1 + Math.sin(t/150)*.1); else paloma(o.x, o.y, t); }
+    x.fillStyle = "rgba(0,0,0,.3)"; x.beginPath(); x.ellipse(px, suelo() + 6, 34, 6, 0, 0, 7); x.fill();
+    x.save(); if (golpe > 0 && Math.floor(t/80) % 2) x.globalAlpha = .4;
+    const sx = 1 + aplasta*.18, sy = 1 - aplasta*.15; x.translate(px, suelo() + 4); x.scale(sx, sy); x.drawImage(img, -40, -54, 80, 54); x.restore();
+    for (const e of fx){ x.globalAlpha = Math.max(0, e.v); if (e.txt){ x.fillStyle = e.c; x.font = "800 16px Figtree, sans-serif"; x.textAlign = "center"; x.fillText(e.txt, e.x, e.y); x.textAlign = "start"; } else { x.fillStyle = e.c; x.beginPath(); x.arc(e.x, e.y, e.r, 0, 7); x.fill(); } x.globalAlpha = 1; }
   }
-  function paso(t){
-    if (!cv.isConnected){ corriendo = false; return; }
-    const dt = Math.min(.05, (t - ult) / 1000); ult = t;
-    const pasado = (t - t0) / 1000, resta = Math.max(0, TIEMPO - pasado), vel = 1 + pasado / 22;
-    if (Math.random() < dt * (1.6 + pasado / 12)){
-      const r = Math.random();
-      cosas.push({k: r < .68 ? "m" : r < .78 ? "c" : "p", x: 20 + Math.random() * (W - 40), y: -16, v: (95 + Math.random() * 70) * vel});
-    }
-    for (const o of cosas){
-      o.y += o.v * dt;
-      if (!o.fuera && o.y > H - 44 && o.y < H - 8 && Math.abs(o.x - px) < 34){
-        o.fuera = true;
-        if (o.k === "m"){ pts++; campanaSuave(); vibrar(8); }
-        else if (o.k === "c"){ pts += 2; campanaSuave(); vibrar(12); }
-        else { pts = Math.max(0, pts - 2); golpe = t + 600; vibrar(80); }
+  const mover = e => { const [mx] = L.pos(e); obj = Math.max(36, Math.min(L.W - 36, mx)); };
+  L.cv.addEventListener("pointerdown", e => { L.cv.setPointerCapture(e.pointerId); mover(e); });
+  L.cv.addEventListener("pointermove", mover);
+  document.addEventListener("keydown", function k(e){ if (!L.cv.isConnected){ document.removeEventListener("keydown", k); return; } if (e.key === "ArrowLeft") obj = Math.max(36, px - 50); if (e.key === "ArrowRight") obj = Math.min(L.W - 36, px + 50); });
+  const chispa = (a, b, col, n) => { for (let i = 0; i < n; i++) fx.push({x: a, y: b, r: rnd(2, 4), c: col, v: 1, vx: rnd(-90, 90), vy: rnd(-140, -30)}); };
+  function jugar_(){
+    reset(); estado = "jugando";
+    $("#jPista").textContent = "Arrastra a Wombi. Makis +1, dorados +3, corazones +2. ¡Cuidado con las palomas!";
+    L.bucle((dt, t) => {
+      if (estado !== "jugando") return false;
+      trans += dt; golpe = Math.max(0, golpe - dt); aplasta = Math.max(0, aplasta - dt*4);
+      px += (obj - px) * Math.min(1, dt * 12);
+      prox -= dt;
+      if (prox <= 0){ const r = Math.random(), dif = trans / DUR;
+        cosas.push({k: r < .58 ? "m" : r < .66 ? "o" : r < .76 ? "c" : "p", x: rnd(24, L.W - 24), y: -18, v: rnd(110, 170) * (1 + dif*.7), r: rnd(0, 6), vr: rnd(-3, 3), w: rnd(0, 6)});
+        prox = Math.max(.32, .75 - dif*.4) * rnd(.7, 1.2); }
+      for (const o of cosas){
+        o.y += o.v * dt; o.r += o.vr * dt; if (o.k === "p") o.x += Math.sin(t/300 + o.w) * 60 * dt;
+        if (!o.fuera && o.y > suelo() - 52 && o.y < suelo() - 8 && Math.abs(o.x - px) < 38){
+          o.fuera = true;
+          if (o.k === "p"){ pts = Math.max(0, pts - 2); combo = 0; golpe = .6; vibrar(90); tono(160, .2, "sawtooth", .05, 70); fx.push({txt: "−2", c: "#ff9aa2", x: o.x, y: o.y, v: 1, vy: -40}); chispa(o.x, o.y, "#c8cdd2", 8); }
+          else { const val = o.k === "o" ? 3 : o.k === "c" ? 2 : 1; combo++; mejor = Math.max(mejor, combo); const extra = combo > 0 && combo % 5 === 0 ? 1 : 0; pts += val + extra; aplasta = 1;
+            tono(o.k === "o" ? 1046 : o.k === "c" ? 880 : 660 + Math.min(combo, 8) * 30, .1, "triangle", .05); vibrar(8);
+            fx.push({txt: `+${val + extra}${extra ? " combo" : ""}`, c: o.k === "o" ? "#f3d98b" : "#fff8e7", x: o.x, y: o.y - 10, v: 1, vy: -50}); chispa(o.x, o.y, o.k === "c" ? "#ff6b81" : "#fff1bf", 6); }
+        }
+        if (!o.fuera && o.y > L.H + 20){ o.fuera = true; if (o.k !== "p") combo = 0; }
       }
-    }
-    cosas = cosas.filter(o => !o.fuera && o.y < H + 20);
-    $("#jPts").textContent = `${Math.min(pts, META)} / ${META} makis`;
-    $("#jT").textContent = `${Math.ceil(resta)} s`;
-    dibujar(t);
-    if (pts >= META){ corriendo = false; $("#jPista").textContent = "¡Wombi está feliz y lleno!"; lluvia("confeti"); ganar(); return; }
-    if (resta <= 0){
-      corriendo = false; falla++;
-      $("#jPista").textContent = `¡Casi! Atrapaste ${pts}. Las palomas restan 2.`;
-      $(".fila-botones").innerHTML = `<button type="button" class="boton" id="jGo">Otra vez</button>${falla >= 1 ? '<button type="button" class="boton sec" id="jSalta">Abrir igual</button>' : ""}`;
-      $("#jGo").onclick = empezar; const s2 = $("#jSalta"); if (s2) s2.onclick = ganar;
-      return;
-    }
-    requestAnimationFrame(paso);
+      cosas = cosas.filter(o => !o.fuera);
+      for (const e of fx){ e.v -= dt * 1.5; if (e.txt) e.y += e.vy * dt; else { e.x += e.vx*dt; e.y += e.vy*dt; e.vy += 300*dt; } } fx = fx.filter(e => e.v > 0);
+      $("#jA").textContent = `${Math.min(pts, META)} / ${META} makis`;
+      $("#jB").textContent = `${combo >= 3 ? "Combo x" + combo + " · " : ""}${Math.max(0, Math.ceil(DUR - trans))} s`;
+      dibujar(t);
+      if (pts >= META){ estado = "fin"; campana("normal"); lluvia("confeti"); vibrar([20, 40, 20]); L.capa(`<b>¡Wombi está llenito!</b><p>Atrapaste ${pts} makis. Mejor combo: ${mejor}.</p>`, [{t:"Ver mi sorpresa", f:ganar}]); return false; }
+      if (trans >= DUR){ estado = "fin"; L.perder("Wombi quedó con hambre", `Atrapaste ${pts} de ${META}. ¿Otra ronda?`, jugar_, ganar); return false; }
+    });
   }
-  function empezar(){
-    if (corriendo) return; corriendo = true;
-    medir(); pts = 0; cosas = []; t0 = ult = performance.now();
-    $(".fila-botones").innerHTML = ""; $("#jPista").textContent = "¡Vamos!";
-    requestAnimationFrame(paso);
-  }
-  img.onload = () => { cosas = [{k:"m", x:W*.3, y:70}, {k:"c", x:W*.55, y:130}, {k:"p", x:W*.75, y:60}]; dibujar(0); };
-  $("#jGo").onclick = empezar;
+  const intro = () => { reset(); cosas = [{k:"m", x:L.W*.25, y:110, r:0}, {k:"o", x:L.W*.5, y:150, r:0}, {k:"c", x:L.W*.7, y:90, r:0}, {k:"p", x:L.W*.4, y:200, r:0}]; dibujar(0); };
+  img.onload = () => { if (estado === "intro") intro(); };
+  intro(); requestAnimationFrame(() => { if (estado === "intro") intro(); });
+  $("#jA").textContent = `0 / ${META} makis`; $("#jB").textContent = `${DUR} s`;
+  L.capa(`<b>Ayuda a Wombi</b><p>Wombi tiene hambre de makis. Atrapa ${META} en ${DUR} segundos y esquiva las palomas.</p>`, [{t:"¡A comer!", f:jugar_}]);
 }
 
+/* ---------- Rompecabezas ---------- */
 function juegoPuzzle(c, d, ganar){
   const f = fuente(d.enlace);
   const src = f && f.k === "drive" ? `https://lh3.googleusercontent.com/d/${f.id}=w1200` : f && f.k === "imagen" ? f.url : "";
   if (!src) return ganar();
   $("#tTitulo").textContent = "Arma la foto";
+  c.innerHTML = `<div class="juego"><p class="pista">Cargando la foto…</p></div>`;
   const im = new Image();
   im.onerror = () => ganar();
   im.onload = () => {
-    let orden; do { orden = barajar([0,1,2,3,4,5,6,7,8]); } while (orden.every((v, i) => v === i));
-    c.innerHTML = `<div class="juego"><div class="piezas" id="jPz"></div><p class="pista" id="jPista">Toca dos piezas para cambiarlas de lugar</p></div>`;
-    const pz = $("#jPz");
-    pz.style.setProperty("--img", `url("${src.replace(/"/g, "%22")}")`);
-    pz.style.setProperty("--ar", (im.naturalWidth / im.naturalHeight).toFixed(4));
-    let sel = null, mov = 0;
-    const pintar = () => {
-      pz.innerHTML = orden.map((v, i) => `<button type="button" class="pieza" data-i="${i}" aria-label="Pieza ${i + 1}" style="background-position:${(v % 3) * 50}% ${Math.floor(v / 3) * 50}%"></button>`).join("");
+    let orden; do { orden = barajar([0,1,2,3,4,5,6,7,8]); } while (orden.filter((v, i) => v === i).length > 2);
+    c.innerHTML = `<div class="juego"><div class="marcador"><span id="jA">0 movimientos</span><button type="button" class="mini-boton" id="jVer">Ver modelo</button></div>
+      <div class="mesa mesa-foto"><div class="piezas" id="jPz"></div><img class="modelo" id="jMod" alt="" hidden><div class="brillo" id="jBrillo"></div><div class="capa" id="jCapa" hidden></div></div>
+      <p class="pista" id="jPista">Toca dos piezas para cambiarlas de lugar. Las que ya están bien se marcan en verde.</p></div>`;
+    const pz = $("#jPz"), mod = $("#jMod");
+    const url = `url("${src.replace(/"/g, "%22")}")`, ar = (im.naturalWidth / im.naturalHeight).toFixed(4);
+    pz.style.setProperty("--img", url); pz.style.setProperty("--ar", ar);
+    mod.src = src; mod.style.aspectRatio = ar;
+    const ver = on => { mod.hidden = !on; };
+    $("#jVer").addEventListener("pointerdown", () => ver(true));
+    ["pointerup", "pointerleave", "pointercancel"].forEach(ev => $("#jVer").addEventListener(ev, () => ver(false)));
+    $("#jVer").addEventListener("click", () => { ver(true); setTimeout(() => ver(false), 1200); });
+    let sel = null, mov = 0, listo = false;
+    const pintar = (pop = []) => {
+      pz.innerHTML = orden.map((v, i) => `<button type="button" class="pieza${v === i ? " bien" : ""}${pop.includes(i) ? " pop" : ""}${sel === i ? " sel" : ""}" data-i="${i}" aria-label="Pieza ${i + 1}" style="background-position:${(v % 3) * 50}% ${Math.floor(v / 3) * 50}%"></button>`).join("");
       pz.querySelectorAll(".pieza").forEach(b => b.addEventListener("click", () => {
+        if (listo) return;
         const i = Number(b.dataset.i);
-        if (sel === null){ sel = i; b.classList.add("sel"); campanaSuave(); return; }
-        if (sel !== i){ [orden[sel], orden[i]] = [orden[i], orden[sel]]; mov++; vibrar(10); }
-        sel = null; pintar();
-        if (orden.every((v, k) => v === k)){ pz.classList.add("listo"); $("#jPista").textContent = `¡Lista en ${mov} movimientos!`; pz.querySelectorAll(".pieza").forEach(p => p.disabled = true); ganar(); }
+        if (sel === null){ sel = i; tono(600, .05, "sine", .04); pintar(); return; }
+        if (sel === i){ sel = null; pintar(); return; }
+        const a = sel; sel = null; [orden[a], orden[i]] = [orden[i], orden[a]]; mov++; vibrar(10);
+        tono(orden[i] === i || orden[a] === a ? 880 : 500, .08, "triangle", .05);
+        $("#jA").textContent = `${mov} movimiento${mov === 1 ? "" : "s"}`;
+        pintar([a, i]);
+        if (orden.every((v, k) => v === k)){
+          listo = true; pz.classList.add("listo"); $("#jBrillo").classList.add("ver"); campana("normal"); lluvia("confeti");
+          setTimeout(() => { const k = $("#jCapa"); k.innerHTML = `<b>¡Foto armada!</b><p>Lo lograste en ${mov} movimientos.</p><div class="fila-botones"><button type="button" class="boton" id="jSig">Ver mi sorpresa</button></div>`; k.hidden = false; $("#jSig").onclick = () => ganar(); }, 1300);
+        }
       }));
     };
     pintar();
   };
-  c.innerHTML = `<div class="juego"><p class="pista">Cargando la foto…</p></div>`;
   im.src = src;
 }
 
